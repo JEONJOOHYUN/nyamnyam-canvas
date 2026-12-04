@@ -43,7 +43,7 @@
    - `parent-device.mjs <폴더>`: 저울 탭·보정 마법사 전 과정·등록·선택·`/play` "저울 연결됨"(가짜 REST + Playwright `routeWebSocket` 으로 가짜 Realtime, 실제 DB·네트워크 접근 없음)
    - `parent-history.mjs <폴더>`: 식사 기록 화면 / `flow.mjs`: 시작 화면 3단계 / `faces.mjs <tag> <character...>`: 시안 페이지 몸짓 / `shot.mjs`·`zoom.mjs` / `parent.mjs`: 옛 `/parent` 캡처
 4. Claude in Chrome: Supabase·Vercel·ElevenLabs 는 사용자 크롬에 로그인돼 있음(Claude 가 연 탭에서 보임). **외부 서비스 가입·로그인·API 키 입력은 Claude 가 하지 않는다**(anon key 도 사용자가 넣음). 클로바더빙은 확장이 막음.
-5. 아티팩트: 정원·테마·캐릭터 비교 https://claude.ai/artifact/E5RGwdW2v89NA93m5Eog8Z (Version 9, 원본 `C:/dev/_backup/nyamnyam-garden-v3/compare-page/`) · 음성 청취 https://claude.ai/artifact/Q95roJCvU3FRQTuSARdv9a (Version 5) · 부모 화면 시안 https://claude.ai/artifact/QKEugAVmpXPczFjGFystq2 (Version 2, 원본 `C:/dev/_backup/nyamnyam-garden-v3/parent-design/`).
+5. 아티팩트: 정원·테마·캐릭터 비교 https://claude.ai/artifact/E5RGwdW2v89NA93m5Eog8Z (삭제됨 2026-11-07) (Version 9, 원본 `C:/dev/_backup/nyamnyam-garden-v3/compare-page/`) · 음성 청취 https://claude.ai/artifact/Q95roJCvU3FRQTuSARdv9a (삭제됨 2026-11-07) (Version 5) · 부모 화면 시안 https://claude.ai/artifact/QKEugAVmpXPczFjGFystq2 (삭제됨 2026-11-07) (Version 2, 원본 `C:/dev/_backup/nyamnyam-garden-v3/parent-design/`).
 
 ## 실행 방법
 
@@ -69,6 +69,8 @@ npm run voices       # ElevenLabs 음성 다시 만들기(바뀐 줄만, --dry /
 
 ## 외부 서비스 설정 (어디에 무엇이 되어 있나)
 
+- **DB 은퇴(2026-11-15, 사용자 "시연은 이미 끝나서 백업만 해두고 지우자")**: `nyamnyam` 표 9개 · 함수 4개 · 실시간 구독 · Auth 사용자 2명 지움. 백업 = `C:dev_backup
+yamnyam-db-2026-11-15`(행 · 사용자 · 함수 · 정책 · 저장소 SQL, 되살리는 순서 README). `/demo` · `/demo/auto` 는 DB 를 안 써서 그대로 됨, 부모 화면 · 실물 저울은 이제 안 됨. 같은 날 Claude 가 사용자 크롬(로그인된 대시보드)에서 Data API 노출 스키마에서 `nyamnyam` 빼고(메이플 REST 200 그대로) 빈 스키마 지움, Edge Function `device-ingest` · `device-commands` 지움 → **냠냠 서버 쪽은 하나도 안 남음.**
 - **Supabase**: 무료 2개 한도(메이플·Wishes)라 **메이플 대시보드 프로젝트(ref `dwxntehggzojbzbeydxm`)의 별도 스키마 `nyamnyam`**(사용자 결정, 나중에 뺄 수 있게). 메이플은 Supabase Auth 를 안 써서 `auth.users` 는 냠냠캔버스 전용.
   - SQL 편집기로 `supabase/migrations/0001_parent.sql`·`0002_save_meal.sql`·`0003_devices.sql` 실행 완료(0003 은 2026-10-17 Claude 가 크롬에서, 테이블·RLS·Realtime 발행·권한을 확인 쿼리로 검증). 익명 요청은 `permission denied for schema nyamnyam`.
   - Data API > Exposed schemas 에 `nyamnyam`. Auth > Redirect URLs: `http://localhost:3005/**`, `https://nyamnyam-canvas-*-joohyun.vercel.app/**`(Site URL 기본 localhost:3000 그대로). Confirm email 켜짐(기본).
@@ -79,6 +81,8 @@ npm run voices       # ElevenLabs 음성 다시 만들기(바뀐 줄만, --dry /
 - 공개 저장소라 커밋에 `Co-Authored-By` 넣어도 됨(Vercel Hobby 차단은 비공개 저장소만).
 
 ## 알려진 문제와 주의점
+
+- **README 한글에 보이지 않는 결합 문자(U+2060)가 들어 있음**(2026-12-04): GitHub 은 CSS 를 못 써서 한글을 단어 중간에서 끊음 → 글자 사이에 넣어 막음. 문자열 찾아 바꾸기가 안 맞으면 `node C:/dev/_work/readme-glue/glue.mjs --strip README.md` 로 빼고 고친 뒤 `node C:/dev/_work/readme-glue/glue.mjs README.md` 로 다시 넣는다.
 
 - `npm audit` high 7건(2026-10-14): 전부 `shadcn` CLI 패키지 → fast-glob/micromatch/braces 경로(글롭 패턴 DoS). `globals.css` 가 `shadcn/tailwind.css` 를 쓰려고 dependencies 에 들어가 있을 뿐 브라우저 런타임엔 없음. `npm audit fix --force` 는 shadcn 1.0.0 으로 내리므로 하지 말 것 — shadcn 업데이트 때 다시 확인.
 - `next dev` 가 `AGENTS.md` 를 다시 쓴다. 규칙 추가는 `CLAUDE.md` 에.
@@ -122,3 +126,4 @@ npm run voices       # ElevenLabs 음성 다시 만들기(바뀐 줄만, --dry /
 - 2026-10-29: 문서 위치 통일(`C:devCLAUDE.md` §2) — `HANDOFF.md`→`.agents/handoff.md`, `docs/HISTORY.md`→`.agents/history.md`, 설계 결정·파일 구조 지도는 `.agents/decisions.md`·`.agents/structure.md` 로 분리.
 - 2026-11-01: 완성된 그림의 숫자를 100%로(`shownPercent`, 먹는 동안은 먹은 양 % 그대로). 단위 156·e2e 30 통과, Codex 리뷰 지적 없음. 사용자 요청으로 main 에도 합침. (소개 영상 작업은 git 밖 `C:/dev/_work/nyamnyam/video/`, 루트 handoff 참고.)
 - 2026-11-02: 저울 볼트 고정 후 영점·363g 보정, 10분 흐름 0.5g(위 "지금 상태"). 코드 변경 없음.
+- 2026-11-26(포트폴리오 세션): README 에 체험 링크(/demo) · 화면 사진(`docs/images/demo-scene.png`) · 기능 · 서버 정리 안내 → `ebac0bb`, 사용자 승인으로 dev · main 푸시. GitHub About = 설명 · 주소 `/demo` · topics 8개. 이 줄과 그 전부터 있던 이 파일의 미커밋 변경은 아직 커밋 안 함.
